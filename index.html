@@ -1,0 +1,43 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Friisnæs · Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1120px;background:#f6f4ee;color:#153a34;font:16px/1.55 system-ui}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #becac2;padding-bottom:18px}b,small{font-size:12px;letter-spacing:2px;text-transform:uppercase}h1,h2{font:normal  clamp(38px,5vw,68px)/1.1 Georgia;margin:32px 0 16px}h2{font-size:29px;margin:12px 0 22px}main{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin:28px 0}section,aside,details{padding:clamp(18px,3vw,34px);background:white;border-radius:16px;min-width:0}aside{background:#123a34;color:#fff}aside small{color:#e6c594}label{display:block;font-weight:600;margin:14px 0 6px}textarea,select,button,a{font:inherit;color:inherit}textarea,select{width:100%;border:1px solid #cdd7cf;background:#fafbf8;padding:12px;border-radius:9px;resize:vertical}aside textarea{background:#204942;border-color:#487068;line-height:1.55}button,.go{display:inline-block;cursor:pointer;background:#e8eee8;color:#153a34;border:0;border-radius:9px;padding:11px 15px;text-decoration:none;font-weight:600}button:hover,.go:hover{filter:brightness(.92)}.go{background:#f2ce94}nav{justify-content:flex-start;margin:14px 0}summary{cursor:pointer;font-weight:600}p{font-size:15px}#list button{margin:4px;overflow-wrap:anywhere;max-width:100%}img{max-width:100%;max-height:180px}input{max-width:100%}details{margin:16px 0}#note{color:#ffdc9f} @media(max-width:740px){main{grid-template-columns:1fr}body{padding:18px}}
+</style>
+<header><b>FRIISNÆS　/　STUDIO</b><a href="#help" onclick="document.querySelector('#help').open=true">Brugervejledning ↓</a></header>
+<h1>Fra idé til film.</h1>Planlæg en scene her. Lav videoen i Wan på Hugging Face.
+<main><section><small>01　/　Scenen</small><h2>Hvad skal der ske?</h2>
+<label for="mode">Udgangspunkt</label><select id="mode"><option>Mit eget billede</option><option>Kun tekst</option></select>
+<div id="pic"><p>Valgfri lokal forhåndsvisning. Vælg billedet igen hos Wan.</p><input type=file accept="image/*" id="file"><br><img id="preview" alt=""></div>
+<label for="idea">Motiv og bevægelse</label><textarea rows="4" id="idea">A book rests on a dark oak desk. A narrow band of sunlight slowly moves across the cover.</textarea>
+<label for="camera">Kamera</label><select id="camera"><option value="Slow, steady push-in">Langsomt frem</option><option value="Locked camera">Fast kamera</option><option value="Smooth pan to the right">Panorér mod højre</option></select>
+<label for="light">Udtryk</label><select id="light"><option value="Soft morning light, muted colours, editorial photography">Nordisk morgenlys</option><option value="Warm side lighting, deep shadows, cinematic contrast">Filmisk kontrast</option><option value="Diffuse studio lighting, neutral background">Rent studielys</option></select>
+<label for="shot">Storyboard</label><select id="shot"><option value="Wide establishing shot">1 · Vis omgivelserne</option><option value="Close-up on the key detail">2 · Gå tæt på</option><option value="End with a still composition and negative space">3 · Afslut med ro</option></select>
+</section>
+<aside><small>02　/　Instruktion</small><h2>Din prompt</h2>
+<textarea id="out" rows="9" aria-label="Redigér prompt"></textarea>
+<p>Du kan rette teksten direkte. Ændrer du scenen, dannes teksten på ny. Din egen tekst oversættes ikke.</p>
+<nav><button id="copy">Kopiér prompt</button><button id="save">Gem scene</button></nav><p id="note" role="status"></p>
+<nav><a class="go" id="wan" target="_blank" rel="noopener noreferrer">Åbn Wan ↗</a><a id="alt" target="_blank" rel="noopener noreferrer">Alternativ ↗</a></nav>
+<p id="hint"></p><p>Gratis kvote med mulig ventetid. Stop ved krav om betaling. Brug kun materiale, du må dele med en ekstern tjeneste.</p></aside></main>
+<section><div class="row"><small>03　/　Mine scener</small><button id="exporter">Hent som tekst</button></div><p>Gemmes i denne browser på denne adresse. Hent en kopi, før du rydder browserdata.</p><div id="list"></div></section>
+<details id="help"><summary>Brugervejledning · Din første video</summary>
+<ol><li>Start med et foto af en bog på et bord. Vælg billedet for at se det her. Det bliver hverken gemt eller sendt videre af Studio.</li><li>Behold eksemplet eller beskriv én bevægelse på engelsk. Vælg kamera, lys og scene.</li><li>Tryk på <strong>Kopiér prompt</strong> og derefter <strong>Åbn Wan</strong>. Log eventuelt ind på Hugging Face med en gratis konto.</li><li>Vælg samme foto i den nye fane, indsæt teksten med ⌘V, og tryk på Generate eller Run. Ved kø kan du vente eller prøve Alternativ. Ved opbrugt kvote skal du vente på nulstilling.</li><li>Hent den færdige video fra demoen. Vend tilbage og tryk på <strong>Gem scene</strong>. Gentag for nærbillede og afslutning. Klik på en gemt scene for at åbne den igen.</li></ol>
+<p>Kun tekst åbner en søgning. Vælg en kørende T2V-demo med gratis adgang. I2V kræver et billede. Studio bruger faste skabeloner og har ingen betalt API. Eksterne demoer kan skifte eller lukke.</p></details>
+<script>
+const $=id=>document.getElementById(id), fields=['mode','idea','camera','light','shot'], key='friisnaes-studio-1', base='https://huggingface.co/spaces/';
+let scenes=[],url;try{scenes=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function build(){
+let t=$('mode').selectedIndex;
+$('pic').hidden=!!t;
+$('wan').href=base+(t?'?search=Wan2.2%20T2V':'zerogpu-aoti/wan2-2-fp8da-aoti-faster');
+$('wan').textContent=t?'Find Wan T2V ↗':'Åbn Wan ↗';
+$('alt').href=base+(t?'?search=text-to-video':'AST-1320/Wan-2.2-14B-Image-to-Video-Lightning');
+$('hint').textContent=t?'Vælg en aktiv T2V-demo i søgeresultaterne. Gratis adgang varierer.':'Vælg fotoet igen i Wan, indsæt teksten med ⌘V og start genereringen.';
+$('out').value=[$('idea').value.trim(),...['shot','camera','light'].map(i=>$(i).value+'.'),t?'Natural motion.':'Preserve the original subject, lettering and proportions.'].join(' ');$('note').textContent=''}
+fields.forEach(i=>$(i).oninput=build);build();
+$('file').onchange=()=>{if(url)URL.revokeObjectURL(url);$('preview').removeAttribute('src');if($('file').files.length)$('preview').src=url=URL.createObjectURL($('file').files[0])};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('note').textContent='Kopieret. Åbn nu demoen.'}catch{$('out').select();$('note').textContent='Tryk ⌘C for at kopiere.'}};
+function persist(){try{localStorage.setItem(key,JSON.stringify(scenes));$('note').textContent='Scenelisten er gemt.'}catch{$('note').textContent='Kun gemt i denne fane. Hent som tekst.'}render()}
+$('save').onclick=()=>{scenes.push({settings:fields.map(i=>$(i).value),prompt:$('out').value});persist()};
+function render(){$('list').replaceChildren();scenes.forEach((s,i)=>{let row=document.createElement('div'),open=document.createElement('button'),del=document.createElement('button');open.textContent=(i+1)+' · '+s.prompt.slice(0,55);open.onclick=()=>{fields.forEach((f,j)=>$(f).value=s.settings[j]);$('file').value='';$('file').onchange();build();$('out').value=s.prompt;scrollTo(0,0)};del.textContent='Slet';del.onclick=()=>{if(confirm('Slet denne scene?')){scenes.splice(i,1);persist()}};row.append(open,del);$('list').append(row)})}render();
+$('exporter').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([scenes.length?scenes.map((s,i)=>(i+1)+'. '+s.prompt).join('\n\n'):$('out').value],{type:'text/plain;charset=utf-8'}));a.download='Studio-scener.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+</script></html>
