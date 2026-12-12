@@ -17,7 +17,7 @@
 <p role="status" id="status">Prøveomslag · Vælg din egen grafik i panelet.</p><a id="again" hidden>Hent video igen</a></section>
 <section id="panel"><small>01　/　Din grafik</small>
 <label for="art">Vælg en fil fra din Mac</label><input id="art" type="file" accept="image/png,image/jpeg,image/webp">
-<label><input id="wrap" style="width:auto" type="checkbox" checked> Opdel mit smudsomslag (2048 × 951)</label><p id="advice">Vælg smudsomslag-flad.webp eller en almindelig forside. Filen bliver på din enhed.</p>
+<label><input id="wrap" style="width:auto" type="checkbox" checked> Opdel mit smudsomslag · v2.2</label><p id="advice">Vælg dit flade smudsomslag (JPG, PNG eller WebP) eller en almindelig forside. Filen bliver på din enhed.</p>
 <label for="kind">Motiv</label><select id="kind"><option>3D-bog</option><option>Flad grafik / logo / færdigt bogfoto</option></select>
 <div class="row"><div><label for="ratio">Format</label><select id="ratio"><option value="0.8">4:5 · Opslag</option><option value="0.5625">9:16 · Story</option><option value="1">1:1 · Kvadrat</option><option value="1.7777778">16:9 · Bred</option></select></div><div><label for="bg">Baggrund</label><select id="bg"><option value="#dbcab3">Sand</option><option value="#fbfaf7">Porcelæn</option><option selected value="#244744">Petrol</option><option value="#383737">Grafit</option></select></div></div>
 <hr style="border:0;border-top:1px solid #ddd;margin:17px 0"><small>02　/　Kamera og lys</small>
@@ -29,7 +29,7 @@
 <div class="row"><div><label for="duration">Varighed</label><select id="duration"><option>4</option><option>6</option><option selected>8</option><option>12</option></select></div><div><label for="res">Kort side</label><select id="res"><option>720</option><option>1080</option></select></div></div>
 <p>Sekunder · Pixels · Lokal eksport uden lyd</p></section></div>
 <details id="manual"><summary>Brugervejledning · Fra forside til video</summary>
-<ol><li>Vælg en PNG, JPG eller WebP. Vælg smudsomslag-flad.webp for at bruge den originale ryg. Slå opdeling fra for andre billeder med samme mål. Har du allerede et billede af en bog i perspektiv, så vælg Flad grafik.</li><li>Prøv 4:5, Sand og 6 sekunder. Positive vinkler viser ryggen, negative viser siderne. Sæt begge vinkler til 0 for et frontalt billede. Sæt lysbevægelse til 0 for konstant lys.</li><li>Afspil eller træk i tidslinjen. Tjek små bogstaver og kanter. Vælg 1080 for flere detaljer, 720 for lettere afspilning.</li><li>Tryk på Eksportér video. Bliv i fanen hele tiden. Browseren vælger MP4, hvis den understøtter optagelse i formatet, ellers WebM. Find filmen i Overførsler. Lukker du siden, skal billedet vælges igen.</li></ol>
+<ol><li>Vælg en PNG, JPG eller WebP. Vælg dit flade smudsomslag (JPG, PNG eller WebP) for at bruge den originale ryg. Slå opdeling fra for andre billeder med samme proportioner. Har du allerede et billede af en bog i perspektiv, så vælg Flad grafik.</li><li>Prøv 4:5, Sand og 6 sekunder. Positive vinkler viser ryggen, negative viser siderne. Sæt begge vinkler til 0 for et frontalt billede. Sæt lysbevægelse til 0 for konstant lys.</li><li>Afspil eller træk i tidslinjen. Tjek små bogstaver og kanter. Vælg 1080 for flere detaljer, 720 for lettere afspilning.</li><li>Tryk på Eksportér video. Bliv i fanen hele tiden. Browseren vælger MP4, hvis den understøtter optagelse i formatet, ellers WebM. Find filmen i Overførsler. Lukker du siden, skal billedet vælges igen.</li></ol>
 <p>Studio bruger din grafik som tekstur. Perspektiv, lys, skalering og videokomprimering ændrer pixels. Ingen tekst gendannes med AI. Brug en nyere browser med WebGL og hardwareacceleration.</p></details></div>
 <div id="old" hidden><h1>Fra idé til film.</h1>Planlæg en scene her. Lav videoen i Wan på Hugging Face.
 <main><section><small>01　/　Scenen</small><h2>Hvad skal der ske?</h2>
@@ -129,7 +129,7 @@ let side=mesh(new T.PlaneGeometry(d,2),mat({map:spine,roughness:.7}),book);side.
 let rear=mesh(new T.PlaneGeometry(w,2),mat({map:back,roughness:.7}),book);rear.rotation.y=Math.PI;rear.position.set(0,1,-d/2-.001)}
 let face=mesh(new T.PlaneGeometry(w,2),flat?new T.MeshBasicMaterial({map:tex,transparent:true}):mat({map:tex,roughness:.68}),book);face.position.set(0,1,d/2+.001);
 contact.scale.set(w*1.63,Math.max(d*3,.25),1);
-g('advice').textContent=flat?'Grafikken vises uden bogryg. Transparent PNG understøttes.':'Vælg smudsomslag-flad.webp eller en almindelig forside. Filen bliver på din enhed.'}
+g('advice').textContent=flat?'Grafikken vises uden bogryg. Transparent PNG understøttes.':'Vælg dit flade smudsomslag (JPG, PNG eller WebP) eller en almindelig forside. Filen bliver på din enhed.'}
 function size(){
 let a=v('ratio'),s=v('res'),W=2*Math.round(s*Math.max(a,1)/2),H=2*Math.round(s/Math.min(a,1)/2);
 R.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
@@ -145,10 +145,10 @@ window.renderStudio=draw;
 function update(e){stop();if(['ratio','bg','res'].includes(e?.target.id))size();if(['depth','kind'].includes(e?.target.id))model();for(let x of document.querySelectorAll('output')){let i=x.parentNode.htmlFor;x.value=v(i)+(['end','angle'].includes(i)?'°':i==='depth'?'':' %')}draw(v('pos')/1000)}
 for(let i of document.querySelectorAll('#panel select,#panel input[type=range],#pos'))i.oninput=update;
 g('wrap').onchange=()=>g('art').onchange();g('art').onchange=async()=>{let file=g('art').files[0];if(!file)return;let im=new Image(),url=URL.createObjectURL(file);try{im.src=url;await im.decode();if(im.width/im.height>10||im.height/im.width>10)throw Error();spine?.dispose();back?.dispose();spine=back=null;
-if(im.width===2048&&im.height===951&&g("wrap").checked){
-function part(x,n){let ctx=sheet(n,951);ctx.drawImage(im,x,0,n,951,0,0,n,951);return ctx.canvas}
+if(Math.abs(im.naturalWidth/im.naturalHeight*951/2048-1)<0.035&&g("wrap").checked){
+function part(x,n){let k=im.naturalWidth/2048,l=Math.round(x*k),w=Math.max(1,Math.round((x+n)*k)-l),h=im.naturalHeight,ctx=sheet(w,h);ctx.drawImage(im,l,0,w,h,0,0,w,h);return ctx.canvas}
 source=part(1057,648);spine=texture(part(991,65));back=texture(part(343,648));g("depth").value=15;g("kind").selectedIndex=0;
-}else source=im;tex.dispose();tex=texture(source);model();update();msg((spine?'Smudsomslag · Forside, ryg og bagside · ':'')+file.name+' · '+im.width+' × '+im.height+' px')}catch{msg('Vælg en gyldig PNG, JPG eller WebP med normalt billedformat.')}finally{URL.revokeObjectURL(url)}};
+}else source=im;tex.dispose();tex=texture(source);model();update();msg((spine?'Opdelt · Forside, ryg og bagside · ':g('wrap').checked&&im.width>im.height?'Ikke opdelt · Brug hele omslaget med flapper i forholdet ca. 2,15:1 · ':'')+file.name+' · '+im.width+' × '+im.height+' px')}catch{msg('Vælg en gyldig PNG, JPG eller WebP med normalt billedformat.')}finally{URL.revokeObjectURL(url)}};
 function stop(){cancelAnimationFrame(raf);playing=false;g('play').textContent='▶ Afspil'}
 function run(start){playing=true;g('play').textContent='Ⅱ Pause';let time=performance.now();function tick(now){let t=Math.min(1,start+(now-time)/(1000*v('duration')));draw(t);if(t<1)raf=requestAnimationFrame(tick);else{stop();if(rec?.state==='recording')rec.stop()}}tick(time)}
 g('play').onclick=()=>playing?stop():run(v('pos')===1000?0:v('pos')/1000);
